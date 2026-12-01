@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Атлас сетевых протоколов — структурированная база знаний</title>
+    <meta
+      name="description"
+      content="Систематизированный интерактивный атлас 39 интернет-протоколов по материалам Protocol Explorer: 8 тематических доменов, модель OSI, карта взаимосвязей, пошаговый разбор пакетов, сравнения и маршруты изучения."
+    />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234338CA'/%3E%3Cpath d='M16 6L26 11.5L16 17L6 11.5Z' fill='%23EEF2FF'/%3E%3Cpath d='M6 16.5L16 22L26 16.5' fill='none' stroke='%23C7D2FE' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M6 21.5L16 27L26 21.5' fill='none' stroke='%23A5B4FC' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./assets/styles.css" />
+    <script>
+      try {
+        const saved = localStorage.getItem("protocol-atlas:theme");
+        const dark = saved
+          ? saved === "dark"
+          : window.matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+      } catch {
+        document.documentElement.dataset.theme = "light";
+      }
+    </script>
+  </head>
+  <body>
+    <header class="topbar" id="topbar">
+      <div class="topbar-inner">
+        <a href="#catalog" class="brand" id="brand-link" aria-label="На главную">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 28 28" width="24" height="24">
+              <path d="M14 4L24 9.5L14 15L4 9.5Z" fill="currentColor" opacity="0.95" />
+              <path
+                d="M4 14.5L14 20L24 14.5"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.1"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                opacity="0.72"
+              />
+              <path
+                d="M4 19.5L14 25L24 19.5"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.1"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                opacity="0.45"
+              />
+            </svg>
+          </span>
+          <span class="brand-text">
+            <strong>Атлас протоколов</strong>
+            <small>База знаний интернета</small>
+          </span>
+        </a>
+
+        <nav class="main-nav" aria-label="Разделы сайта">
+          <button class="nav-tab is-active" data-view="catalog" type="button">Каталог</button>
+          <button class="nav-tab" data-view="osi" type="button">Стек OSI</button>
+          <button class="nav-tab" data-view="graph" type="button">Карта связей</button>
+          <button class="nav-tab" data-view="compare" type="button">Сравнение</button>
+          <button class="nav-tab" data-view="learn" type="button">Обучение и глоссарий</button>
+        </nav>
+
+        <div class="topbar-actions">
+          <button class="search-trigger" id="open-search" type="button" title="Быстрый поиск (⌘K или /)">
+            <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="9" cy="9" r="6" />
+              <path d="M13.5 13.5L17.5 17.5" stroke-linecap="round" />
+            </svg>
+            <span>Поиск</span>
+            <kbd>/</kbd>
+          </button>
+
+          <div class="progress-pill" id="global-progress" title="Изучено протоколов">
+            <span class="progress-dot"></span>
+            <span id="progress-label">0 / 39</span>
+          </div>
+
+          <button class="icon-btn" id="theme-toggle" type="button" aria-label="Переключить тему" title="Светлая / тёмная тема">
+            <svg class="icon-sun" viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8">
+              <circle cx="10" cy="10" r="3.6" />
+              <path d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M15.3 4.7l-1.4 1.4M6.1 13.9l-1.4 1.4" stroke-linecap="round" />
+            </svg>
+            <svg class="icon-moon" viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M16.2 12.6A6.8 6.8 0 0 1 7.4 3.8a6.8 6.8 0 1 0 8.8 8.8Z" stroke-linejoin="round" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="page-shell">
+      <!-- VIEW 1: CATALOG -->
+      <section class="view-section is-active" id="view-catalog" aria-label="Каталог протоколов">
+        <div class="hero">
+          <div class="hero-badge">Систематизация курса Protocol Explorer</div>
+          <h1>Как устроен интернет — от кадров Ethernet до HTTP/3 и VPN</h1>
+          <p class="hero-lead">
+            Все <strong>39 протоколов</strong> разложены по <strong>8 тематическим разделам</strong> и
+            <strong>7 уровням модели OSI</strong> с пошаговым разбором пакетов, сравнениями и интерактивной картой взаимосвязей.
+          </p>
+
+          <div class="hero-stats" id="hero-stats"></div>
+
+          <div class="filter-bar">
+            <div class="filter-search">
+              <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="9" cy="9" r="6" />
+                <path d="M13.5 13.5L17.5 17.5" stroke-linecap="round" />
+              </svg>
+              <input
+                type="search"
+                id="catalog-search"
+                placeholder="Найти протокол, порт, RFC или тему (например: 443, TLS, VPN, DNSSEC)..."
+                autocomplete="off"
+              />
+            </div>
+
+            <div class="filter-selects">
+              <select id="filter-layer" aria-label="Фильтр по уровню OSI">
+                <option value="all">Все уровни OSI</option>
+                <option value="7">L7 · Прикладной</option>
+                <option value="6">L6 · Представления</option>
+                <option value="5">L5 · Сеансовый</option>
+                <option value="4">L4 · Транспортный</option>
+                <option value="3">L3 · Сетевой</option>
+                <option value="2">L2 · Канальный</option>
+              </select>
+
+              <select id="filter-security" aria-label="Фильтр по безопасности">
+                <option value="all">Любая защита</option>
+                <option value="encrypted">Защищённые по умолчанию</option>
+                <option value="optional">Защита опциональна (TLS)</option>
+                <option value="plaintext">Открытый текст</option>
+                <option value="infra">Базовые / сетевые</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="domain-pills" id="domain-pills" role="tablist" aria-label="Тематические разделы"></div>
+        </div>
+
+        <div id="catalog-content" class="catalog-content"></div>
+      </section>
+
+      <!-- VIEW 2: OSI STACK -->
+      <section class="view-section" id="view-osi" aria-label="Стек модели OSI">
+        <div class="section-header">
+          <div class="section-eyebrow">Многослойная архитектура</div>
+          <h2>Семь уровней модели OSI и инкапсуляция данных</h2>
+          <p>
+            Каждый уровень решает строго свою задачу и оборачивает данные верхнего слоя в собственный заголовок.
+            Нажмите на любой протокол в стеке, чтобы открыть его подробную карточку и разбор пакетов.
+          </p>
+        </div>
+
+        <div class="osi-stack" id="osi-stack"></div>
+
+        <div class="journey-card">
+          <div class="journey-head">
+            <span class="section-eyebrow">Сквозной сценарий</span>
+            <h3>Путь одного клика: как браузер открывает <code>https://www.example.com</code></h3>
+            <p>Наглядная последовательность протоколов, которые срабатывают за доли секунды при загрузке одной защищённой страницы.</p>
+          </div>
+          <div class="journey-steps" id="journey-steps"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: RELATIONSHIP GRAPH -->
+      <section class="view-section" id="view-graph" aria-label="Интерактивная карта связей">
+        <div class="section-header">
+          <div class="section-eyebrow">Граф знаний · 39 узлов · 82 связи</div>
+          <h2>Карта взаимосвязей сетевых протоколов</h2>
+          <p>
+            Протоколы выстроены снизу вверх по архитектурным уровням. Наведите или нажмите на любой узел, чтобы
+            увидеть, на чём он основан, что его защищает и какие сервисы опираются на него.
+          </p>
+        </div>
+
+        <div class="graph-toolbar">
+          <div class="graph-legend" id="graph-filters">
+            <button class="legend-chip is-active" data-rel="runs_over" type="button">
+              <span class="line-sample sample-runs"></span>Работает поверх
+            </button>
+            <button class="legend-chip is-active" data-rel="secures" type="button">
+              <span class="line-sample sample-secures"></span>Защищает / шифрует
+            </button>
+            <button class="legend-chip is-active" data-rel="uses" type="button">
+              <span class="line-sample sample-uses"></span>Использует в работе
+            </button>
+            <button class="legend-chip is-active" data-rel="compares" type="button">
+              <span class="line-sample sample-compares"></span>Альтернатива / эволюция
+            </button>
+          </div>
+
+          <div class="graph-controls">
+            <select id="graph-domain-filter" aria-label="Подсветить тематический раздел">
+              <option value="all">Все разделы</option>
+            </select>
+            <button class="btn-subtle" id="graph-reset" type="button">Сбросить выбор</button>
+          </div>
+        </div>
+
+        <div class="graph-workspace">
+          <div class="graph-canvas-wrap">
+            <svg id="protocol-graph" viewBox="0 0 1120 740" role="img" aria-label="Схема взаимосвязей сетевых протоколов"></svg>
+          </div>
+          <aside class="graph-inspector" id="graph-inspector"></aside>
+        </div>
+      </section>
+
+      <!-- VIEW 4: COMPARE -->
+      <section class="view-section" id="view-compare" aria-label="Сравнение протоколов">
+        <div class="section-header">
+          <div class="section-eyebrow">Аналитика и выбор решений</div>
+          <h2>Сравнение протоколов и готовые разборы</h2>
+          <p>
+            Выберите одну из 7 классических пар и троек протоколов или соберите собственное сравнение любых 2–3 протоколов из базы знаний.
+          </p>
+        </div>
+
+        <div class="compare-presets" id="compare-presets"></div>
+
+        <div class="compare-custom-bar">
+          <span class="compare-custom-label">Свой выбор:</span>
+          <select id="cmp-slot-0" aria-label="Первый протокол"></select>
+          <span class="compare-vs">vs</span>
+          <select id="cmp-slot-1" aria-label="Второй протокол"></select>
+          <span class="compare-vs">vs</span>
+          <select id="cmp-slot-2" aria-label="Третий протокол (необязательно)"></select>
+        </div>
+
+        <div class="compare-takeaway" id="compare-takeaway"></div>
+        <div class="compare-table-wrap" id="compare-table-wrap"></div>
+      </section>
+
+      <!-- VIEW 5: LEARNING PATHS & GLOSSARY -->
+      <section class="view-section" id="view-learn" aria-label="Маршруты изучения и глоссарий">
+        <div class="section-header">
+          <div class="section-eyebrow">Последовательное освоение</div>
+          <h2>Маршруты изучения и глоссарий понятий</h2>
+          <p>
+            Изучайте протоколы в логическом порядке и отмечайте пройденные — прогресс сохраняется в вашем браузере.
+            Ниже собран словарь сквозных концепций, объединяющих весь курс.
+          </p>
+        </div>
+
+        <div class="paths-grid" id="paths-grid"></div>
+
+        <div class="glossary-header">
+          <div>
+            <span class="section-eyebrow">Словарь концепций</span>
+            <h3>Ключевые понятия сетевых технологий</h3>
+          </div>
+          <div class="glossary-search">
+            <input type="search" id="glossary-filter" placeholder="Фильтр по понятиям..." autocomplete="off" />
+          </div>
+        </div>
+
+        <div class="glossary-grid" id="glossary-grid"></div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <div>
+          <strong>Атлас сетевых протоколов</strong> — систематизированная база знаний и интерактивный веб-справочник.
+        </div>
+        <div class="footer-links">
+          <span>Источник материалов:</span>
+          <a href="https://protocol-explorer-alpha.vercel.app/" target="_blank" rel="noopener noreferrer">
+            Protocol Explorer (Dilum Sanjaya)
+          </a>
+        </div>
+      </div>
+    </footer>
+
+    <!-- PROTOCOL DETAIL DRAWER -->
+    <div class="drawer-backdrop" id="drawer-backdrop" hidden>
+      <article class="protocol-drawer" id="protocol-drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+        <div class="drawer-topbar">
+          <div class="drawer-crumbs" id="drawer-crumbs"></div>
+          <div class="drawer-topbar-actions">
+            <button class="btn-study" id="drawer-study-btn" type="button"></button>
+            <button class="icon-btn" id="drawer-close" type="button" aria-label="Закрыть карточку">
+              <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M3 3l10 10M13 3L3 13" stroke-linecap="round" />
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div class="drawer-body" id="drawer-body"></div>
+      </article>
+    </div>
+
+    <!-- SPOTLIGHT SEARCH MODAL -->
+    <div class="search-backdrop" id="search-backdrop" hidden>
+      <div class="search-modal" role="dialog" aria-modal="true" aria-label="Быстрый поиск по атласу">
+        <div class="search-modal-input">
+          <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="9" cy="9" r="6" />
+            <path d="M13.5 13.5L17.5 17.5" stroke-linecap="round" />
+          </svg>
+          <input
+            type="search"
+            id="spotlight-input"
+            placeholder="Поиск протоколов, портов, понятий, шагов..."
+            autocomplete="off"
+          />
+          <kbd>Esc</kbd>
+        </div>
+        <div class="search-results" id="spotlight-results"></div>
+      </div>
+    </div>
+
+    <script src="./assets/data.js"></script>
+    <script src="./assets/app.js"></script>
+  </body>
+</html>
